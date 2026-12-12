@@ -111,4 +111,10 @@ describe('booking and inventory', () => {
     expect((await cancel(booking.id)).status).toBe(200);
     expect(seats()).toBe(10);
   });
+  test('simultaneous cancellations restore inventory exactly once', async () => {
+    const booking = (await book(4)).body.booking;
+    const outcomes = await Promise.all([cancel(booking.id), cancel(booking.id)]);
+    expect(outcomes.map(x=>x.status).sort()).toEqual([200,409]);
+    expect(seats()).toBe(10);
+  });
 });

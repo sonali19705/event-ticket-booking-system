@@ -1,0 +1,6 @@
+PASS registration, event listing and sold-out state
+PASS combined name, venue and price filters
+PASS multi-ticket booking, exact seat decrement, own history, cancellation and restoration
+PASS 390px responsive layout without page overflow
+PASS seeded admin login, event creation, editing, seat additions, deletion
+PASS no uncaught browser JavaScript errors

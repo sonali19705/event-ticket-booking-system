@@ -1,0 +1,36 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> eventease@1.0.0 coverage
+> npm run coverage --workspace server
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> eventease-server@1.0.0 coverage
+> jest --runInBand --coverage
+
+--------------------|---------|----------|---------|---------|-------------------
+File                | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+--------------------|---------|----------|---------|---------|-------------------
+All files           |   96.73 |    89.86 |   98.43 |   99.07 |                   
+ src                |   95.08 |    90.47 |   91.66 |     100 |                   
+  app.js            |   94.44 |      100 |      50 |     100 |                   
+  database.js       |   94.11 |       75 |     100 |     100 | 6                 
+  errors.js         |     100 |    83.33 |     100 |     100 | 10                
+  validation.js     |   94.11 |    93.54 |     100 |     100 | 10,21             
+ src/middleware     |   94.73 |     87.5 |     100 |     100 |                   
+  auth.js           |   94.73 |     87.5 |     100 |     100 | 13                
+ src/routes         |     100 |      100 |     100 |     100 |                   
+  authRoutes.js     |     100 |      100 |     100 |     100 |                   
+  bookingRoutes.js  |     100 |      100 |     100 |     100 |                   
+  eventRoutes.js    |     100 |      100 |     100 |     100 |                   
+ src/services       |   96.59 |    89.79 |     100 |   98.19 |                   
+  authService.js    |   91.66 |    84.37 |     100 |    92.3 | 28-29             
+  bookingService.js |   95.65 |    86.66 |     100 |     100 | 40-52             
+  eventService.js   |     100 |    94.11 |     100 |     100 | 28,43,53          
+--------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 4 passed, 4 total
+Tests:       60 passed, 60 total
+Snapshots:   0 total
+Time:        1.614 s, estimated 2 s
+Ran all test suites.
