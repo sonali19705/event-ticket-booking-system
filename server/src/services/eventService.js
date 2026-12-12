@@ -14,6 +14,9 @@ function validateEvent(data) {
     seatsAvailable: whole(data.seatsAvailable, 'Available seats', 0)
   };
 }
+function eventValues(data) {
+  return [data.eventCode, data.name, data.venue, data.category, data.dateTime, data.ticketPrice, data.seatsAvailable];
+}
 function findEvent(db, eventId, includeDeleted = false) {
   const event = db.prepare('SELECT * FROM events WHERE id=?' + (includeDeleted ? '' : ' AND deletedAt IS NULL')).get(id(eventId));
   if (!event) fail(404, 'Event not found.');
@@ -50,7 +53,7 @@ function eventService(db) {
       const data = validateEvent(body || {});
       return transaction(db, () => {
         checkCode(db, data.eventCode);
-        const result = db.prepare('INSERT INTO events (eventCode,name,venue,category,dateTime,ticketPrice,seatsAvailable) VALUES (?,?,?,?,?,?,?)').run(...Object.values(data));
+        const result = db.prepare('INSERT INTO events (eventCode,name,venue,category,dateTime,ticketPrice,seatsAvailable) VALUES (?,?,?,?,?,?,?)').run(...eventValues(data));
         return publicEvent(findEvent(db, Number(result.lastInsertRowid)));
       });
     },
@@ -63,7 +66,7 @@ function eventService(db) {
         const event = findEvent(db, eventId);
         const data = validateEvent({ ...publicEvent(event), ...body });
         checkCode(db, data.eventCode, event.id);
-        db.prepare('UPDATE events SET eventCode=?,name=?,venue=?,category=?,dateTime=?,ticketPrice=?,seatsAvailable=? WHERE id=?').run(...Object.values(data), event.id);
+        db.prepare('UPDATE events SET eventCode=?,name=?,venue=?,category=?,dateTime=?,ticketPrice=?,seatsAvailable=? WHERE id=?').run(...eventValues(data), event.id);
         return publicEvent(findEvent(db, event.id));
       });
     },
