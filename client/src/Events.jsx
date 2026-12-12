@@ -143,41 +143,63 @@ export default function Events({
     return () => clearInterval(timer);
   }, []);
 
-  // Fetch events when filters or inventory change
-  useEffect(() => {
-    const controller = new AbortController();
+  // Fetch events and periodically refresh inventory
+useEffect(() => {
+  const controller = new AbortController();
 
-    setLoading(true);
-    setError('');
+  async function fetchEvents(initialLoad = false) {
+    if (initialLoad) {
+      setLoading(true);
+    }
 
-    const query = new URLSearchParams(
-      Object.entries(applied).filter(
-        ([, value]) => value !== ''
-      )
-    );
+    try {
+      const query = new URLSearchParams(
+        Object.entries(applied).filter(
+          ([, value]) => value !== ''
+        )
+      );
 
-    const endpoint = query.size
-      ? '/events/search?' + query
-      : '/events';
+      const endpoint = query.size
+        ? '/events/search?' + query
+        : '/events';
 
-    api(endpoint, {
-      signal: controller.signal
-    })
-      .then(setEvents)
-      .catch((e) => {
-        if (e.name !== 'AbortError') {
-          setError(e.message);
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
+      const data = await api(endpoint, {
+        signal: controller.signal
       });
 
-    return () => controller.abort();
+      if (!controller.signal.aborted) {
+        setEvents(data);
+        setError('');
+      }
 
-  }, [api, applied, version]);
+    } catch (error) {
+      if (
+        error.name !== 'AbortError' &&
+        !controller.signal.aborted
+      ) {
+        setError(error.message);
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
+    }
+  }
+
+  // Fetch when dashboard opens
+  fetchEvents(true);
+
+  // Refresh every 10 seconds
+  const interval = setInterval(() => {
+    fetchEvents();
+  }, 10000);
+
+  return () => {
+    controller.abort();
+    clearInterval(interval);
+  };
+
+}, [api, applied, version]);
 
   // Update filter values
   const set = (key, val) => {
