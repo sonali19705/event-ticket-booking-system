@@ -1,0 +1,418 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> eventease@1.0.0 test
+> npm test --workspace server
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> eventease-server@1.0.0 test
+> jest --runInBand
+
+FAIL tests/events.test.js
+  ● event management › requires a valid JWT
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 404
+
+      11 |   const create = (ctx, token, data = eventData()) => ctx.api.post('/api/events').set(bearer(token)).send(data);
+      12 |   test('requires a valid JWT', async () => {
+    > 13 |     expect((await ctx.api.get('/api/events')).status).toBe(401);
+         |                                                       ^
+      14 |     expect((await ctx.api.get('/api/events').set(bearer('invalid'))).status).toBe(401);
+      15 |   });
+      16 |   test('ordinary users cannot create events', async () => {
+
+      at Object.toBe (tests/events.test.js:13:55)
+
+  ● event management › ordinary users cannot create events
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 404
+
+      15 |   });
+      16 |   test('ordinary users cannot create events', async () => {
+    > 17 |     expect((await create(ctx, userToken)).status).toBe(403);
+         |                                                   ^
+      18 |   });
+      19 |   test('admin creates event with all fields and generated id', async () => {
+      20 |     const data = eventData({ ticketPrice: 299.99 });
+
+      at Object.toBe (tests/events.test.js:17:51)
+
+  ● event management › admin creates event with all fields and generated id
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 404
+
+      20 |     const data = eventData({ ticketPrice: 299.99 });
+      21 |     const res = await create(ctx, adminToken, data);
+    > 22 |     expect(res.status).toBe(201);
+         |                        ^
+      23 |     expect(res.body).toMatchObject(data);
+      24 |     expect(res.body.id).toEqual(expect.any(Number));
+      25 |   });
+
+      at Object.toBe (tests/events.test.js:22:24)
+
+  ● event management › rejects duplicate codes, case-insensitively
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 404
+
+      26 |   test('rejects duplicate codes, case-insensitively', async () => {
+      27 |     await create(ctx, adminToken);
+    > 28 |     expect((await create(ctx, adminToken, eventData({ eventCode: 'evt-01' }))).status).toBe(409);
+         |                                                                                        ^
+      29 |   });
+      30 |   test.each([{ name: '' }, { eventCode: '' }, { venue: '' }, { category: '' }, { ticketPrice: -1 }, { ticketPrice: 1.234 }, { ticketPrice: '100' }, { seatsAvailable: -1 }, { seatsAvailable: 0.5 }, { dateTime: 'invalid' }])('rejects invalid event %j', async override => {
+      31 |     expect((await create(ctx, adminToken, eventData(override))).status).toBe(400);
+
+      at Object.toBe (tests/events.test.js:28:88)
+
+  ● event management › rejects invalid event {"name":""}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      29 |   });
+      30 |   test.each([{ name: '' }, { eventCode: '' }, { venue: '' }, { category: '' }, { ticketPrice: -1 }, { ticketPrice: 1.234 }, { ticketPrice: '100' }, { seatsAvailable: -1 }, { seatsAvailable: 0.5 }, { dateTime: 'invalid' }])('rejects invalid event %j', async override => {
+    > 31 |     expect((await create(ctx, adminToken, eventData(override))).status).toBe(400);
+         |                                                                         ^
+      32 |   });
+      33 |   test('lists only upcoming events, ordered by date', async () => {
+      34 |     await create(ctx, adminToken, eventData({ eventCode: 'LATE', dateTime: new Date(Date.now() + 15*86400000).toISOString() }));
+
+      at toBe (tests/events.test.js:31:73)
+
+  ● event management › rejects invalid event {"eventCode":""}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      29 |   });
+      30 |   test.each([{ name: '' }, { eventCode: '' }, { venue: '' }, { category: '' }, { ticketPrice: -1 }, { ticketPrice: 1.234 }, { ticketPrice: '100' }, { seatsAvailable: -1 }, { seatsAvailable: 0.5 }, { dateTime: 'invalid' }])('rejects invalid event %j', async override => {
+    > 31 |     expect((await create(ctx, adminToken, eventData(override))).status).toBe(400);
+         |                                                                         ^
+      32 |   });
+      33 |   test('lists only upcoming events, ordered by date', async () => {
+      34 |     await create(ctx, adminToken, eventData({ eventCode: 'LATE', dateTime: new Date(Date.now() + 15*86400000).toISOString() }));
+
+      at toBe (tests/events.test.js:31:73)
+
+  ● event management › rejects invalid event {"venue":""}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      29 |   });
+      30 |   test.each([{ name: '' }, { eventCode: '' }, { venue: '' }, { category: '' }, { ticketPrice: -1 }, { ticketPrice: 1.234 }, { ticketPrice: '100' }, { seatsAvailable: -1 }, { seatsAvailable: 0.5 }, { dateTime: 'invalid' }])('rejects invalid event %j', async override => {
+    > 31 |     expect((await create(ctx, adminToken, eventData(override))).status).toBe(400);
+         |                                                                         ^
+      32 |   });
+      33 |   test('lists only upcoming events, ordered by date', async () => {
+      34 |     await create(ctx, adminToken, eventData({ eventCode: 'LATE', dateTime: new Date(Date.now() + 15*86400000).toISOString() }));
+
+      at toBe (tests/events.test.js:31:73)
+
+  ● event management › rejects invalid event {"category":""}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      29 |   });
+      30 |   test.each([{ name: '' }, { eventCode: '' }, { venue: '' }, { category: '' }, { ticketPrice: -1 }, { ticketPrice: 1.234 }, { ticketPrice: '100' }, { seatsAvailable: -1 }, { seatsAvailable: 0.5 }, { dateTime: 'invalid' }])('rejects invalid event %j', async override => {
+    > 31 |     expect((await create(ctx, adminToken, eventData(override))).status).toBe(400);
+         |                                                                         ^
+      32 |   });
+      33 |   test('lists only upcoming events, ordered by date', async () => {
+      34 |     await create(ctx, adminToken, eventData({ eventCode: 'LATE', dateTime: new Date(Date.now() + 15*86400000).toISOString() }));
+
+      at toBe (tests/events.test.js:31:73)
+
+  ● event management › rejects invalid event {"ticketPrice":-1}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      29 |   });
+      30 |   test.each([{ name: '' }, { eventCode: '' }, { venue: '' }, { category: '' }, { ticketPrice: -1 }, { ticketPrice: 1.234 }, { ticketPrice: '100' }, { seatsAvailable: -1 }, { seatsAvailable: 0.5 }, { dateTime: 'invalid' }])('rejects invalid event %j', async override => {
+    > 31 |     expect((await create(ctx, adminToken, eventData(override))).status).toBe(400);
+         |                                                                         ^
+      32 |   });
+      33 |   test('lists only upcoming events, ordered by date', async () => {
+      34 |     await create(ctx, adminToken, eventData({ eventCode: 'LATE', dateTime: new Date(Date.now() + 15*86400000).toISOString() }));
+
+      at toBe (tests/events.test.js:31:73)
+
+  ● event management › rejects invalid event {"ticketPrice":1.234}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      29 |   });
+      30 |   test.each([{ name: '' }, { eventCode: '' }, { venue: '' }, { category: '' }, { ticketPrice: -1 }, { ticketPrice: 1.234 }, { ticketPrice: '100' }, { seatsAvailable: -1 }, { seatsAvailable: 0.5 }, { dateTime: 'invalid' }])('rejects invalid event %j', async override => {
+    > 31 |     expect((await create(ctx, adminToken, eventData(override))).status).toBe(400);
+         |                                                                         ^
+      32 |   });
+      33 |   test('lists only upcoming events, ordered by date', async () => {
+      34 |     await create(ctx, adminToken, eventData({ eventCode: 'LATE', dateTime: new Date(Date.now() + 15*86400000).toISOString() }));
+
+      at toBe (tests/events.test.js:31:73)
+
+  ● event management › rejects invalid event {"ticketPrice":"100"}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      29 |   });
+      30 |   test.each([{ name: '' }, { eventCode: '' }, { venue: '' }, { category: '' }, { ticketPrice: -1 }, { ticketPrice: 1.234 }, { ticketPrice: '100' }, { seatsAvailable: -1 }, { seatsAvailable: 0.5 }, { dateTime: 'invalid' }])('rejects invalid event %j', async override => {
+    > 31 |     expect((await create(ctx, adminToken, eventData(override))).status).toBe(400);
+         |                                                                         ^
+      32 |   });
+      33 |   test('lists only upcoming events, ordered by date', async () => {
+      34 |     await create(ctx, adminToken, eventData({ eventCode: 'LATE', dateTime: new Date(Date.now() + 15*86400000).toISOString() }));
+
+      at toBe (tests/events.test.js:31:73)
+
+  ● event management › rejects invalid event {"seatsAvailable":-1}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      29 |   });
+      30 |   test.each([{ name: '' }, { eventCode: '' }, { venue: '' }, { category: '' }, { ticketPrice: -1 }, { ticketPrice: 1.234 }, { ticketPrice: '100' }, { seatsAvailable: -1 }, { seatsAvailable: 0.5 }, { dateTime: 'invalid' }])('rejects invalid event %j', async override => {
+    > 31 |     expect((await create(ctx, adminToken, eventData(override))).status).toBe(400);
+         |                                                                         ^
+      32 |   });
+      33 |   test('lists only upcoming events, ordered by date', async () => {
+      34 |     await create(ctx, adminToken, eventData({ eventCode: 'LATE', dateTime: new Date(Date.now() + 15*86400000).toISOString() }));
+
+      at toBe (tests/events.test.js:31:73)
+
+  ● event management › rejects invalid event {"seatsAvailable":0.5}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      29 |   });
+      30 |   test.each([{ name: '' }, { eventCode: '' }, { venue: '' }, { category: '' }, { ticketPrice: -1 }, { ticketPrice: 1.234 }, { ticketPrice: '100' }, { seatsAvailable: -1 }, { seatsAvailable: 0.5 }, { dateTime: 'invalid' }])('rejects invalid event %j', async override => {
+    > 31 |     expect((await create(ctx, adminToken, eventData(override))).status).toBe(400);
+         |                                                                         ^
+      32 |   });
+      33 |   test('lists only upcoming events, ordered by date', async () => {
+      34 |     await create(ctx, adminToken, eventData({ eventCode: 'LATE', dateTime: new Date(Date.now() + 15*86400000).toISOString() }));
+
+      at toBe (tests/events.test.js:31:73)
+
+  ● event management › rejects invalid event {"dateTime":"invalid"}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      29 |   });
+      30 |   test.each([{ name: '' }, { eventCode: '' }, { venue: '' }, { category: '' }, { ticketPrice: -1 }, { ticketPrice: 1.234 }, { ticketPrice: '100' }, { seatsAvailable: -1 }, { seatsAvailable: 0.5 }, { dateTime: 'invalid' }])('rejects invalid event %j', async override => {
+    > 31 |     expect((await create(ctx, adminToken, eventData(override))).status).toBe(400);
+         |                                                                         ^
+      32 |   });
+      33 |   test('lists only upcoming events, ordered by date', async () => {
+      34 |     await create(ctx, adminToken, eventData({ eventCode: 'LATE', dateTime: new Date(Date.now() + 15*86400000).toISOString() }));
+
+      at toBe (tests/events.test.js:31:73)
+
+  ● event management › lists only upcoming events, ordered by date
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      36 |     await create(ctx, adminToken);
+      37 |     const res = await ctx.api.get('/api/events').set(bearer(userToken));
+    > 38 |     expect(res.status).toBe(200);
+         |                        ^
+      39 |     expect(res.body.map(e => e.eventCode)).toEqual(['EVT-01', 'LATE']);
+      40 |   });
+      41 |   test('admin list includes past events', async () => {
+
+      at Object.toBe (tests/events.test.js:38:24)
+
+  ● event management › admin list includes past events
+
+    TypeError: expect(received).toHaveLength(expected)
+
+    Matcher error: received value must have a length property whose value must be a number
+
+    Received has type:  object
+    Received has value: {"message": "Route not found."}
+
+      41 |   test('admin list includes past events', async () => {
+      42 |     await create(ctx, adminToken, eventData({ dateTime: past() }));
+    > 43 |     expect((await ctx.api.get('/api/events/manage').set(bearer(adminToken))).body).toHaveLength(1);
+         |                                                                                    ^
+      44 |     expect((await ctx.api.get('/api/events/manage').set(bearer(userToken))).status).toBe(403);
+      45 |   });
+      46 |   test('searches by all fields and inclusive ranges', async () => {
+
+      at Object.toHaveLength (tests/events.test.js:43:84)
+
+  ● event management › searches by all fields and inclusive ranges
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      51 |       startDate: new Date().toISOString().slice(0,10), endDate: future().slice(0,10)
+      52 |     });
+    > 53 |     expect(res.status).toBe(200);
+         |                        ^
+      54 |     expect(res.body.map(e => e.eventCode)).toEqual(['EVT-01']);
+      55 |     for (const filter of [{ name: 'expo' }, { venue: 'surat' }, { category: 'Conference' }, { minPrice: 1000 }, { maxPrice: 800 }]) {
+      56 |       expect((await ctx.api.get('/api/events/search').set(bearer(userToken)).query(filter)).body).toHaveLength(1);
+
+      at Object.toBe (tests/events.test.js:53:24)
+
+  ● event management › rejects invalid search range {"minPrice":"x"}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      58 |   });
+      59 |   test.each([{ minPrice: 'x' }, { minPrice: 10, maxPrice: 5 }, { startDate: 'abc' }, { startDate: '2028-01-01', endDate: '2027-01-01' }])('rejects invalid search range %j', async query => {
+    > 60 |     expect((await ctx.api.get('/api/events/search').set(bearer(userToken)).query(query)).status).toBe(400);
+         |                                                                                                  ^
+      61 |   });
+      62 |   test('updates event and prevents duplicate event code', async () => {
+      63 |     const first = (await create(ctx, adminToken)).body;
+
+      at toBe (tests/events.test.js:60:98)
+
+  ● event management › rejects invalid search range {"minPrice":10,"maxPrice":5}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      58 |   });
+      59 |   test.each([{ minPrice: 'x' }, { minPrice: 10, maxPrice: 5 }, { startDate: 'abc' }, { startDate: '2028-01-01', endDate: '2027-01-01' }])('rejects invalid search range %j', async query => {
+    > 60 |     expect((await ctx.api.get('/api/events/search').set(bearer(userToken)).query(query)).status).toBe(400);
+         |                                                                                                  ^
+      61 |   });
+      62 |   test('updates event and prevents duplicate event code', async () => {
+      63 |     const first = (await create(ctx, adminToken)).body;
+
+      at toBe (tests/events.test.js:60:98)
+
+  ● event management › rejects invalid search range {"startDate":"abc"}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      58 |   });
+      59 |   test.each([{ minPrice: 'x' }, { minPrice: 10, maxPrice: 5 }, { startDate: 'abc' }, { startDate: '2028-01-01', endDate: '2027-01-01' }])('rejects invalid search range %j', async query => {
+    > 60 |     expect((await ctx.api.get('/api/events/search').set(bearer(userToken)).query(query)).status).toBe(400);
+         |                                                                                                  ^
+      61 |   });
+      62 |   test('updates event and prevents duplicate event code', async () => {
+      63 |     const first = (await create(ctx, adminToken)).body;
+
+      at toBe (tests/events.test.js:60:98)
+
+  ● event management › rejects invalid search range {"startDate":"2028-01-01","endDate":"2027-01-01"}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      58 |   });
+      59 |   test.each([{ minPrice: 'x' }, { minPrice: 10, maxPrice: 5 }, { startDate: 'abc' }, { startDate: '2028-01-01', endDate: '2027-01-01' }])('rejects invalid search range %j', async query => {
+    > 60 |     expect((await ctx.api.get('/api/events/search').set(bearer(userToken)).query(query)).status).toBe(400);
+         |                                                                                                  ^
+      61 |   });
+      62 |   test('updates event and prevents duplicate event code', async () => {
+      63 |     const first = (await create(ctx, adminToken)).body;
+
+      at toBe (tests/events.test.js:60:98)
+
+  ● event management › updates event and prevents duplicate event code
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      64 |     await create(ctx, adminToken, eventData({ eventCode: 'EVT-02' }));
+      65 |     const update = await ctx.api.put('/api/events/' + first.id).set(bearer(adminToken)).send({ name: 'New show', ticketPrice: 100 });
+    > 66 |     expect(update.status).toBe(200);
+         |                           ^
+      67 |     expect(update.body).toMatchObject({ name: 'New show', ticketPrice: 100 });
+      68 |     expect((await ctx.api.put('/api/events/' + first.id).set(bearer(adminToken)).send({ eventCode: 'EVT-02' })).status).toBe(409);
+      69 |     expect((await ctx.api.put('/api/events/' + first.id).set(bearer(userToken)).send({ name: 'Not allowed' })).status).toBe(403);
+
+      at Object.toBe (tests/events.test.js:66:27)
+
+  ● event management › deletes event from listings and rejects missing ids
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 404
+
+      71 |   test('deletes event from listings and rejects missing ids', async () => {
+      72 |     const event = (await create(ctx, adminToken)).body;
+    > 73 |     expect((await ctx.api.delete('/api/events/' + event.id).set(bearer(userToken))).status).toBe(403);
+         |                                                                                             ^
+      74 |     expect((await ctx.api.delete('/api/events/' + event.id).set(bearer(adminToken))).status).toBe(204);
+      75 |     expect((await ctx.api.get('/api/events').set(bearer(userToken))).body).toHaveLength(0);
+      76 |     expect((await ctx.api.delete('/api/events/' + event.id).set(bearer(adminToken))).status).toBe(404);
+
+      at Object.toBe (tests/events.test.js:73:93)
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       23 failed, 11 passed, 34 total
+Snapshots:   0 total
+Time:        0.966 s, estimated 1 s
+Ran all test suites.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /workspace/scratch/3e04c02cb79c/eventease/server
+npm error workspace eventease-server@1.0.0
+npm error location /workspace/scratch/3e04c02cb79c/eventease/server
+npm error command failed
+npm error command sh -c jest --runInBand
+expected failing exit: 1
