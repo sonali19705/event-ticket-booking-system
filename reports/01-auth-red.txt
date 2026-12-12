@@ -1,0 +1,44 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> eventease@1.0.0 test
+> npm test --workspace server
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> eventease-server@1.0.0 test
+> jest --runInBand
+
+FAIL tests/auth.test.js
+  ● Test suite failed to run
+
+    Cannot find module '../src/app' from 'tests/helpers.js'
+
+    Require stack:
+      tests/helpers.js
+      tests/auth.test.js
+
+      3 | const path = require('node:path');
+      4 | const request = require('supertest');
+    > 5 | const { createApp } = require('../src/app');
+        |                       ^
+      6 | const { openDatabase } = require('../src/database');
+      7 | const bcrypt = require('bcryptjs');
+      8 |
+
+      at Resolver._throwModNotFoundError (../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (tests/helpers.js:5:23)
+      at Object.require (tests/auth.test.js:1:19)
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        0.52 s
+Ran all test suites.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /workspace/scratch/3e04c02cb79c/eventease/server
+npm error workspace eventease-server@1.0.0
+npm error location /workspace/scratch/3e04c02cb79c/eventease/server
+npm error command failed
+npm error command sh -c jest --runInBand
+expected failing exit: 1
