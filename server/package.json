@@ -22,7 +22,16 @@
   },
   "jest": {
     "testEnvironment": "node",
-    "collectCoverageFrom": ["src/**/*.js", "!src/server.js", "!src/seed.js"],
-    "coverageReporters": ["text", "html", "json-summary"]
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/server.js",
+      "!src/seed.js",
+      "!src/config.js"
+    ],
+    "coverageReporters": [
+      "text",
+      "html",
+      "json-summary"
+    ]
   }
 }
