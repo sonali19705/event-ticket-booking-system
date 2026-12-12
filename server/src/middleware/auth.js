@@ -19,4 +19,11 @@ function requireAdmin(req, res, next) {
   if (req.user.role !== 'admin') fail(403, 'Administrator access required.');
   next();
 }
-module.exports = { authenticate, requireAdmin };
+function requireCustomer(req, res, next) {
+  if (req.user.role !== 'user') {
+    fail(403, 'Customer access required.');
+  }
+
+  next();
+}
+module.exports = { authenticate, requireAdmin,requireCustomer };
