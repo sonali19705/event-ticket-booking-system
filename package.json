@@ -1,0 +1,16 @@
+{
+  "name": "eventease",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {"node": ">=24"},
+  "workspaces": ["server", "client"],
+  "scripts": {
+    "server": "npm run dev --workspace server",
+    "client": "npm run dev --workspace client",
+    "test": "npm test --workspace server",
+    "coverage": "npm run coverage --workspace server",
+    "build": "npm run build --workspace client",
+    "seed": "npm run seed --workspace server",
+    "start": "npm start --workspace server"
+  }
+}
