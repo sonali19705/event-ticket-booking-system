@@ -1,22 +1,36 @@
 # Test report — EventEase
 
-## Final verified results
-
-Executed on 12 December 2026 in Node.js 24.24.0. Jest and Supertest test the Express API against isolated temporary SQLite files, not in-memory substitutes.
+## Final Verified Results
 
 | Measure | Result |
-| --- | ---: |
+|---|---:|
 | Test suites | 4/4 passed |
-| API/integration tests | 60/60 passed |
-| Failed tests in final run | 0 |
-| Statement coverage | 96.73% |
-| Branch coverage | 89.86% |
-| Function coverage | 98.43% |
-| Line coverage | 99.07% |
-| Production React build | Passed |
-| Browser smoke | Passed |
+| Total test cases | 62 |
+| Passed tests | 62 |
+| Failed tests | 0 |
+| Statement coverage | 96.78% |
+| Branch coverage | 90% |
+| Function coverage | 98.46% |
+| Line coverage | 99.10% |
+| Execution time | 9.116 seconds |
 
-Coverage scope includes the REST app, schema/transaction helpers, validation, middleware, routes and services. Process entrypoint, local configuration and seeding scripts are excluded from Jest coverage and exercised through the running browser verification. See raw [coverage output](reports/12-final-coverage.txt), [build output](reports/10-frontend-build.txt), and [browser smoke output](reports/11-browser-smoke.txt).
+## Additional RBAC Testing
+
+Two additional test cases were introduced to
+strengthen role-based access control:
+
+- Admin cannot book tickets.
+- Admin cannot access customer booking history.
+
+Both tests passed successfully after implementing
+customer-only authorization middleware.
+
+The existing cancellation ownership tests also pass.
+
+See [Latest RBAC coverage report](reports/13-rbac-coverage.txt),
+[Previous coverage report](reports/12-final-coverage.txt),
+[Build output](reports/10-frontend-build.txt), and
+[Initial browser smoke output](reports/11-browser-smoke.txt).
 
 ## Cases by feature
 
@@ -24,7 +38,7 @@ Coverage scope includes the REST app, schema/transaction helpers, validation, mi
 | --- | --- |
 | Authentication (11) | valid registration, hashed password, JWT, duplicate email, invalid account fields, role escalation prevention, login and incorrect/missing credentials |
 | Events (23) | protected access, admin authorization, valid creation, duplicate code, invalid event fields, upcoming order, past admin records, search by all fields, inclusive ranges, invalid ranges, update and deletion |
-| Bookings (25) | protected access, multiple ticket booking, price snapshot, invalid count, excess count, sold out, past/missing/deleted event, simultaneous booking attempts, rollback on failed insert, admin-only additions, invalid added seats, owner's list, cancellation, ownership, past cancellation, soft-deletion history, concurrent cancellation |
+| Bookings (27) | protected access, multiple ticket booking, price snapshot, invalid count, excess count, sold out, past/missing/deleted event, simultaneous booking attempts, rollback on failed insert, admin-only additions, invalid added seats, owner's list, cancellation, ownership, past cancellation, soft-deletion history, concurrent cancellation |
 | Persistence (1) | registered accounts, bookings, and changed inventory survive database close and reopen |
 
 ## TDD evidence
