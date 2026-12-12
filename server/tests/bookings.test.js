@@ -118,3 +118,18 @@ describe('booking and inventory', () => {
     expect(seats()).toBe(10);
   });
 });
+
+test('admin cannot book tickets', async () => {
+  const res = await book(2, adminToken);
+
+  expect(res.status).toBe(403);
+  expect(seats()).toBe(10);
+});
+
+test('admin cannot access customer bookings', async () => {
+  const res = await ctx.api
+    .get('/api/bookings/me')
+    .set(bearer(adminToken));
+
+  expect(res.status).toBe(403);
+});
