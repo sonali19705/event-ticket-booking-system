@@ -1,153 +1,290 @@
 # EventEase — Event Ticket Booking System
 
-A full-stack, responsive event ticket booking SPA built for the **Incubyte TDD Kata: Event Ticket Booking System**. Customers can discover upcoming events, filter by event details, reserve tickets and view or cancel their own bookings. Administrators can manage event details, remove events and increase seat inventory.
+EventEase is a full-stack, responsive event ticket booking system developed for the **Incubyte TDD Kata: Event Ticket Booking System**. It enables customers to discover upcoming events, search and filter listings, book multiple tickets, and manage or cancel their own bookings. Administrators manage events and seat availability through a dedicated dashboard.
 
-> Local demonstration: bookings record a ticket purchase price, but there is **no external payment gateway or real-money transaction**. All seeded events are fictional sample records for evaluation.
+The application follows a REST API architecture, uses a persistent SQLite database, and implements JWT authentication, role-based access control (RBAC), transactional inventory management, and test-driven development.
 
-## Stack
+> **Demo scope:** Booking totals are calculated and recorded, but no external payment gateway or real-money transaction is involved. Seeded events are fictional demonstration data.
+
+## Table of Contents
+
+- [Features](#features)
+- [Technology Stack](#technology-stack)
+- [Local Setup](#local-setup)
+- [Architecture and Database](#architecture-and-database)
+- [REST API](#rest-api)
+- [Project Structure](#project-structure)
+- [Testing and TDD](#testing-and-tdd)
+- [Application Screenshots](#application-screenshots)
+- [My AI Usage](#my-ai-usage)
+- [Git History and Submission](#git-history-and-submission)
+
+## Features
+
+### Customer
+
+- Register and log in securely.
+- Discover upcoming events with event details, ticket prices and available seats.
+- Search by event name and filter by venue, category, date range and price range.
+- Select and book multiple tickets for an event.
+- View personal booking history and booking status.
+- Cancel their own confirmed bookings before the event starts.
+- Receive clear validation messages for unavailable events, insufficient seats and invalid ticket quantities.
+
+### Administrator
+
+- Log in with an administrator account.
+- Discover and filter upcoming events.
+- View the dedicated **Manage Events** dashboard, including past events.
+- Create, edit and remove events.
+- Increase available seat inventory.
+- Cannot book tickets, view customer booking history or cancel bookings.
+
+### Role-Based Access Control
+
+| Functionality | Customer | Administrator |
+| --- | :---: | :---: |
+| Discover upcoming events | Yes | Yes |
+| Search and filter events | Yes | Yes |
+| Book tickets | Yes | No |
+| View own bookings | Yes | No |
+| Cancel own bookings | Yes | No |
+| Create, edit and delete events | No | Yes |
+| Add seats | No | Yes |
+
+Both the frontend and backend enforce the role restrictions. Customer-only navigation and booking buttons are hidden for administrators, while API middleware rejects unauthorized requests with HTTP 403. Public registration always creates a customer account.
+
+### Business Rules
+
+- **Unique event codes:** Duplicate event codes, including case-insensitive duplicates, are rejected.
+- **Ticket quantity:** Only positive whole-number ticket counts are accepted, and the requested quantity cannot exceed available seats.
+- **Upcoming events:** Events that have started cannot be booked. Sold-out events have disabled booking buttons for customers.
+- **Booking totals:** The total is calculated from the ticket price at booking time and the selected ticket quantity. Later changes to event prices do not change existing totals.
+- **Inventory consistency:** A successful booking reduces available seats. Cancellation restores the exact number of booked seats.
+- **Cancellation:** Only the customer who owns a confirmed booking can cancel it, and only before the event begins. Repeated cancellation is rejected.
+- **Persistent history:** Soft deletion removes an event from listings while preserving existing booking records.
+- **Automatic refresh:** The Discover dashboard polls the events API every 10 seconds to refresh upcoming events and seat availability across sessions. This is periodic synchronization, not WebSocket-based real-time messaging.
+
+## Technology Stack
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React, HTML5, CSS3, Tailwind CSS 4, Vite |
+| Frontend | React, Vite, HTML5 |
+| Styling | CSS3, Tailwind CSS 4 |
 | Backend | Node.js 24, Express 5 |
-| Database | Persistent SQLite via Node's built-in `node:sqlite` |
-| Authentication | bcryptjs password hashing, JWT (HS256) Bearer tokens |
-| Tests | Jest, Supertest, isolated file-backed SQLite databases |
-| Version control | Fresh Git repository with Red–Green–Refactor commits |
+| Database | SQLite (Node.js built-in `node:sqlite`) |
+| Authentication | JSON Web Tokens (JWT, HS256) and bcryptjs |
+| API communication | Fetch API, JSON REST endpoints |
+| Backend testing | Jest and Supertest |
+| Browser smoke testing | Python Playwright and Chromium |
+| Version control | Git and GitHub |
+| Development approach | Test-Driven Development (Red–Green–Refactor) |
 
-SQLite is intentionally used so that the application runs without an Atlas account, cloud credentials or a separate database server. It meets the assessment's persistent database requirement.
+SQLite provides persistent relational storage without requiring a cloud database account or an additional database server, making local setup straightforward.
 
-## Prerequisites
+## Local Setup
 
-- Node.js **24.x** (required for the built-in SQLite driver); npm is included.
+### Prerequisites
+
+- **Node.js 24.x** (required for the built-in SQLite driver).
+- npm (included with Node.js).
 - Git.
-- A terminal (Windows PowerShell, macOS Terminal, or Linux shell).
-- Internet access for the initial dependency installation. No external service is required after installation.
+- A terminal and a modern web browser.
+- Internet access for installing npm dependencies.
 
-Check your installation:
+Verify the installed tools:
 
-```sh
+```bash
 node -v
 npm -v
 git --version
 ```
 
-## Local setup (Windows, macOS or Linux)
+### 1. Obtain the project
 
-1. Extract the ZIP using **Extract All**, open the extracted `eventease` directory in VS Code, and open its integrated terminal. It should contain `package.json`, `server` and `client`.
-2. Install all frontend and backend dependencies at the root:
+Clone the submitted public GitHub repository, or extract the provided project archive. Open the project root in VS Code or another editor. The root directory contains `package.json`, `client/` and `server/`.
 
-   ```sh
-   npm ci
-   ```
+For a GitHub submission, copy the repository's HTTPS clone URL from its **Code** menu:
 
-3. Generate the private local configuration and random admin password:
+```bash
+git clone <repository-url>
+cd <repository-directory>
+```
 
-   ```sh
-   npm run setup
-   ```
+If the project was received as a ZIP, simply open its extracted `eventease` folder instead.
 
-   The script creates `server/.env` and prints the admin email and password. Keep them private. It does not overwrite an existing file. The default admin email is `admin@example.com`. To choose your own admin login, edit `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `server/.env` **before** seeding. Use at least eight characters. Do not commit this file. The template `server/.env.example` documents all settings.
+### 2. Install dependencies
 
-4. Initialize the on-disk database and seed an administrator plus six demo events:
+From the project root:
 
-   ```sh
-   npm run seed
-   ```
+```bash
+npm ci
+```
 
-   This is idempotent: existing admin accounts and event codes are not duplicated or reset. Demo dates are relative to when you seed. The database is created automatically at `server/data/eventease.sqlite`.
+The npm workspaces configuration installs both frontend and backend dependencies using the committed lockfile.
 
-5. Start the backend in terminal 1:
+### 3. Configure the environment
 
-   ```sh
-   npm run server
-   ```
+```bash
+npm run setup
+```
 
-   API: http://localhost:5000/api  
-   Health check: http://localhost:5000/health
+This creates `server/.env` with a randomly generated JWT secret and administrator password. The command prints the credentials and does not overwrite an existing environment file.
 
-6. Open a second terminal in the **same root directory**, then start React:
+To customize configuration, use the supplied [environment template](server/.env.example) and set the desired values in `server/.env` before seeding.
 
-   ```sh
-   npm run client
-   ```
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | Backend port (default: `5000`) |
+| `JWT_SECRET` | Random JWT signing secret, at least 32 characters |
+| `DB_PATH` | SQLite file path relative to the server directory (default: `./data/eventease.sqlite`) |
+| `CLIENT_ORIGIN` | Permitted frontend origin (default: `http://localhost:5173`) |
+| `ADMIN_NAME` | Seed administrator name |
+| `ADMIN_EMAIL` | Seed administrator email (default: `admin@example.com`) |
+| `ADMIN_PASSWORD` | Private seed administrator password (minimum 8 characters) |
 
-   Open **http://localhost:5173** in a browser. Vite proxies `/api` to the backend, so no additional API URL configuration is needed with the defaults.
+**Security:** Never commit `server/.env`, generated secrets, personal credentials, or local database files.
 
-7. Test both roles:
-   - Customer: select **Create an account**, register using your name and a new email/password, search for an event, choose a ticket count, confirm the booking, then open **My Bookings** and cancel it.
-   - Administrator: sign out, sign in with the generated admin credentials from `server/.env`, then open **Manage Events**. Create, edit, add seats or remove an event. Registration always creates a regular customer; clients cannot self-assign administrator access.
+### 4. Initialize and seed the database
 
-### Alternative: one-port production preview
+```bash
+npm run seed
+```
 
-After steps 1–4:
+The seed command creates the file-backed database and adds an administrator account and six sample events. Event dates are generated relative to the seed execution date. The default database is stored at `server/data/eventease.sqlite`.
 
-```sh
+Seeding is idempotent: existing administrator accounts and event codes are not duplicated or reset.
+
+### 5. Run the backend
+
+Open terminal 1 in the project root:
+
+```bash
+npm run server
+```
+
+- Backend: [http://localhost:5000](http://localhost:5000)
+- API base URL: `http://localhost:5000/api`
+- Health check: [http://localhost:5000/health](http://localhost:5000/health)
+
+Expected health-check response:
+
+```json
+{
+  "status": "ok"
+}
+```
+
+### 6. Run the frontend
+
+Keep the backend running and open terminal 2 in the same project root:
+
+```bash
+npm run client
+```
+
+Open **[http://localhost:5173](http://localhost:5173)**.
+
+Vite proxies requests to `/api` to the local Express backend. No extra frontend API configuration is needed when using the default ports.
+
+### 7. Log in and explore
+
+| Account | Credentials |
+| --- | --- |
+| Customer | Register using a new email and password from the registration page |
+| Administrator | Default email: `admin@example.com`; password: the generated `ADMIN_PASSWORD` in `server/.env` |
+
+**Customer workflow:** Register → Discover events → Select event → Choose ticket quantity → Confirm booking → My Bookings → Cancel booking if eligible.
+
+**Administrator workflow:** Sign in → Manage Events → Create, update, delete an event or add seats → Discover upcoming events.
+
+Create events using future dates to display them in Discover. The management list also includes past events. To verify automatic refresh across roles, keep a customer dashboard open and add a future event from a separate administrator session; the customer list refreshes within the normal polling interval.
+
+### Production build and local preview
+
+After installing dependencies, configuring the environment and seeding:
+
+```bash
 npm run build
 npm start
 ```
 
-Open http://localhost:5000. Express serves the built React app and API together; you do not need the Vite server.
+Open [http://localhost:5000](http://localhost:5000). Express serves the compiled React application and the REST API on a single port.
 
-### Environment configuration
+### Troubleshooting
 
-| Variable | Description |
+- If `node:sqlite` is unavailable, install Node.js 24.x. An experimental SQLite warning on supported versions does not by itself indicate a failure.
+- If port 5000 or 5173 is already in use, stop the conflicting process or configure matching ports and proxy settings.
+- If administrator login fails, check `server/.env`. Seeding does not reset an existing administrator password.
+- If the frontend cannot connect, ensure that the backend is running.
+- If a newly created event is not displayed in Discover, check its date/time and clear filters. Past events remain available in Manage Events.
+- If deploying independently hosted frontend and backend services, configure `VITE_API_URL` with the API base URL (including `/api`) before building, and set the backend's `CLIENT_ORIGIN`.
+
+## Architecture and Database
+
+```text
+React SPA
+    |
+    | HTTP REST requests + JWT Bearer token
+    v
+Express Routes
+    |
+    v
+Authentication and Role Authorization Middleware
+    |
+    v
+Authentication, Event and Booking Services
+    |
+    | Parameterized SQL and transactions
+    v
+Persistent SQLite Database
+```
+
+### Data Model
+
+| Entity | Main fields |
 | --- | --- |
-| PORT | Backend port (default 5000) |
-| JWT_SECRET | Random secret, at least 32 characters |
-| DB_PATH | SQLite database path relative to server (default `./data/eventease.sqlite`) |
-| CLIENT_ORIGIN | Frontend origin permitted for direct cross-origin requests |
-| ADMIN_NAME | Seed administrator's display name |
-| ADMIN_EMAIL | Seed administrator email |
-| ADMIN_PASSWORD | Seed administrator password (private) |
+| Users | id, name, email, hashed password, role |
+| Events | id, eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable, deletedAt |
+| Bookings | id, userId, eventId, tickets, totalPrice, bookingDate, status |
 
-If changing the backend port for split development, also change the proxy target in `client/vite.config.js`. For independently hosted frontends, set `VITE_API_URL` to the API base URL (including `/api`) before building and configure `CLIENT_ORIGIN`. No deployment is claimed in this package.
+A user can have multiple bookings, and an event can have multiple bookings. Foreign keys preserve references between users, events and bookings.
 
-**Troubleshooting:** If the SQLite module is missing, use Node.js 24.x rather than older Node versions. If port 5000 or 5173 is occupied, stop the existing process or configure matching ports. If login fails, verify the seeded admin email/password; seed does not reset an existing password. If Vite cannot reach the API, ensure terminal 1 is running.
+### Design Decisions
 
-## Features and assessment traceability
+- **Separation of responsibilities:** Express routes delegate business logic to services, while authentication and authorization are handled by reusable middleware.
+- **Transactional inventory:** SQLite `BEGIN IMMEDIATE` acquires a write transaction before inventory validation. Seat updates and booking creation or cancellation commit together; failures roll back both changes. This prevents overbooking and duplicate cancellation.
+- **Accurate monetary calculations:** Ticket prices and booking totals are stored as integer minor units (paisa) internally, avoiding floating-point rounding issues. The API returns rupee values.
+- **Soft deletion:** Deleted events no longer appear in event listings, but historical booking records and valid cancellations are retained. Event codes remain unique.
+- **Authentication and authorization:** Passwords are hashed using bcryptjs. JWTs identify users, and middleware checks current database roles. Customers cannot assign themselves administrator privileges.
+- **Session handling:** The frontend stores the session in sessionStorage and clears it on sign-out or expired authentication.
+- **Polling:** The dashboard periodically re-fetches the filtered event list without requiring a page reload, providing near-real-time updates across independent customer/admin sessions.
+- **Local-first storage:** SQLite WAL mode and foreign-key constraints support reliable local persistence. A horizontally scaled production deployment would need an appropriate shared data architecture.
 
-| PDF requirement | Implementation |
-| --- | --- |
-| Registration + login, token-based protection | Auth routes, bcrypt, JWT middleware, customer/admin authorization |
-| Persistent database | Three relational SQLite tables, foreign keys, unique codes |
-| Admin create/update/delete | Protected event endpoints and Manage Events UI |
-| Upcoming events | API orders future nondeleted events by date |
-| Search/filter | Event name, venue, category, dates and prices; filters can be combined |
-| Unique event code | Trimmed, case-insensitive unique code; duplicates return HTTP 409 |
-| Multiple tickets | Positive integer count, availability validation, confirmed booking records |
-| Seat count consistency | SQLite transactions protect seat decrement, insert, cancellation and restoration |
-| Prevent past booking | Server rejects events at or before the current instant; UI disables unavailable booking |
-| Price snapshot | Integer minor-unit price calculation at booking time; later price changes leave historical totals unchanged |
-| Own bookings | Authenticated owner's listing only |
-| Cancellation | Owner only, before event starts, one cancellation per booking |
-| Admin add seats | Positive whole-number addition; ordinary users denied |
-| Responsive SPA | Login/register, discovery, filters, ticket modal, customer history, admin forms |
-| TDD | Test-first commits, actual failed and passing reports, coverage, refactors |
-| Git and AI coauthorship | Fresh repository, descriptive commits, ChatGPT trailers |
-| Documentation and screenshots | README, test reports, screenshots from actual browser |
-| AI chat history | **Original chat export must be added by the candidate before submission** |
+## REST API
 
-## API reference
+Base URL: `http://localhost:5000/api`
 
-Base URL: `http://localhost:5000/api`. Protected routes require `Authorization: Bearer <JWT>`.
+All protected endpoints require an `Authorization: Bearer <JWT>` header.
 
-| Method | Endpoint | Access | Request / success |
+| Method | Endpoint | Access | Success response |
 | --- | --- | --- | --- |
-| POST | /auth/register | Public | name, email, password → 201, user and token |
-| POST | /auth/login | Public | email, password → 200, user and token |
-| POST | /events | Admin | event fields → 201, event |
-| GET | /events | Signed-in | upcoming events → 200 array |
-| GET | /events/search | Signed-in | optional search query → 200 array |
-| PUT | /events/:id | Admin | changed event fields → 200, updated event |
-| DELETE | /events/:id | Admin | 204 |
-| POST | /events/:id/book | Signed-in | `{"tickets":2}` → 201, booking and updated event |
-| POST | /events/:id/add-seats | Admin | `{"seats":50}` → 200, event |
-| GET | /bookings/me | Signed-in | own bookings → 200 array |
-| POST | /bookings/:id/cancel | Booking owner | 200, cancelled booking and updated event |
-| GET | /events/manage | Admin (additional UI endpoint) | all nondeleted events, including past → 200 array |
+| POST | `/auth/register` | Public | 201 — user and token |
+| POST | `/auth/login` | Public | 200 — user and token |
+| GET | `/events` | Customer or admin | 200 — upcoming events |
+| GET | `/events/search` | Customer or admin | 200 — filtered upcoming events |
+| POST | `/events` | Admin | 201 — created event |
+| PUT | `/events/:id` | Admin | 200 — updated event |
+| DELETE | `/events/:id` | Admin | 204 — event removed |
+| POST | `/events/:id/add-seats` | Admin | 200 — updated event |
+| POST | `/events/:id/book` | Customer | 201 — booking and updated event |
+| GET | `/bookings/me` | Customer | 200 — own bookings |
+| POST | `/bookings/:id/cancel` | Customer and booking owner | 200 — cancelled booking and updated event |
+| GET | `/events/manage` | Admin | 200 — all non-deleted events, including past events (additional admin endpoint) |
 
-Example event (choose a future date when sending):
+### Example: Create an event
+
+`POST /api/events` (administrator token required). Choose a valid future date for a bookable event:
 
 ```json
 {
@@ -161,60 +298,84 @@ Example event (choose a future date when sending):
 }
 ```
 
-Example searching: `GET /api/events/search?name=tech&venue=Ahmedabad&category=Conference&startDate=2027-06-01&endDate=2027-06-30&minPrice=100&maxPrice=1000`. Search is case-insensitive and combines supplied fields. Date-only filter bounds use UTC calendar dates and include the entire end date. The UI displays event times in the browser's local timezone. All full date-time values are stored as UTC ISO-8601 strings.
-
-Errors use a consistent JSON shape, e.g. `{"message":"Not enough seats available."}`. Typical status codes: 400 invalid input, 401 no/invalid token or wrong credentials, 403 forbidden, 404 missing record, 409 business-rule conflict, 500 unexpected failure.
-
-## Architecture
+### Example: Search and filter
 
 ```text
-React SPA (client/src)
-  | fetch + JWT Bearer
-Express REST routes (server/src/routes)
-  | authentication / role middleware
-Services (authService, eventService, bookingService)
-  | parameterized SQL / transactions
-SQLite file (users, events, bookings)
+GET /api/events/search?name=tech&venue=Ahmedabad&category=Conference&startDate=2027-06-01&endDate=2027-06-30&minPrice=100&maxPrice=1000
 ```
 
-### Data model
+Filters can be combined. Searches are case-insensitive. Date-only bounds use UTC calendar dates, including the complete end date. Event date-times are stored in UTC ISO-8601 format and displayed in the browser's local timezone.
 
-- **users**: id, name, unique email, bcrypt password hash, role.
-- **events**: id, unique eventCode, name, venue, category, dateTime, ticketPrice (integer minor units internally), seatsAvailable, deletedAt.
-- **bookings**: id, userId (FK), eventId (FK), tickets, totalPrice (integer minor units internally), bookingDate, status.
+### Example: Book tickets
 
-### Design decisions
+`POST /api/events/:id/book` (customer token required).
 
-- `BEGIN IMMEDIATE` acquires a SQLite write transaction before checking inventory; successful updates and booking inserts commit together, and exceptions roll back. The same pattern prevents duplicate cancellation. File-backed SQLite with WAL and foreign keys is suitable for this local kata; a horizontally scaled production system would require an appropriate shared database.
-- Price is stored internally in integer paisa for exact arithmetic; the API returns rupee amounts. No charge or payment processing is performed.
-- Event deletion is soft deletion: the event disappears from upcoming and admin lists; history and valid cancellations are preserved. Event codes remain unique even after deletion.
-- A user cannot register as an admin; the private seed command creates admin access. JWT claims use the user's ID, and authorization checks the current database role.
-- The frontend uses sessionStorage for token storage and clears it on sign-out or expired authentication. For a production deployment, consider HTTPS, rate limiting, appropriate token storage/session design, and monitoring.
-- The booking and seat count validation includes an upper bound of 1,000,000 per request or event creation; excessively large totals are rejected rather than risking unsafe integer arithmetic.
+```json
+{
+  "tickets": 2
+}
+```
 
-## Project structure
+### Example: Add seats
+
+`POST /api/events/:id/add-seats` (administrator token required).
+
+```json
+{
+  "seats": 50
+}
+```
+
+### Error handling
+
+API errors return a consistent JSON structure:
+
+```json
+{
+  "message": "Not enough seats available."
+}
+```
+
+| Status | Meaning |
+| --- | --- |
+| 400 | Invalid request input |
+| 401 | Missing or invalid token, or incorrect credentials |
+| 403 | Insufficient role permissions or forbidden booking access |
+| 404 | Event or booking record not found |
+| 409 | Business-rule conflict, such as duplicate code, insufficient seats or repeated cancellation |
+| 500 | Unexpected server error |
+
+## Project Structure
 
 ```text
 eventease/
 ├── client/
-│   ├── src/             # React pages, modal actions, API client, styles
+│   ├── src/                  # React pages, UI components, API client and styles
+│   │   ├── App.jsx
+│   │   ├── Auth.jsx
+│   │   ├── Events.jsx
+│   │   ├── Bookings.jsx
+│   │   ├── Admin.jsx
+│   │   └── Actions.jsx
 │   ├── index.html
 │   └── vite.config.js
 ├── server/
 │   ├── src/
-│   │   ├── routes/      # API endpoints
-│   │   ├── middleware/  # JWT and admin role checks
-│   │   ├── services/    # Business rules
-│   │   ├── database.js  # Schema and transactions
-│   │   ├── app.js       # Express API factory
-│   │   ├── server.js    # Process entry point
-│   │   └── seed.js      # Local demo data
-│   ├── tests/           # Jest and Supertest
+│   │   ├── routes/           # Express REST endpoints
+│   │   ├── middleware/       # JWT and role authorization
+│   │   ├── services/         # Business rules
+│   │   ├── app.js
+│   │   ├── database.js
+│   │   ├── server.js
+│   │   ├── validation.js
+│   │   └── seed.js
+│   ├── tests/                # Jest and Supertest suites
 │   └── .env.example
-├── scripts/             # Local setup and optional browser smoke test
-├── screenshots/         # Actual browser screenshots
-├── reports/             # Red, green, refactor, coverage and browser output
-├── prompts/             # Place original AI history here
+├── scripts/                  # Environment setup and browser smoke test
+├── screenshots/              # Application screenshots
+├── reports/                  # Test runs and TDD evidence
+├── prompts/                  # Original AI conversation records
+├── .gitignore
 ├── package.json
 ├── package-lock.json
 ├── TEST_REPORT.md
@@ -223,116 +384,209 @@ eventease/
 
 ## Testing and TDD
 
-Run from the root folder:
+### Run the tests
 
-```sh
+From the project root:
+
+```bash
 npm test
 npm run coverage
 npm run build
 ```
 
-The delivered suite has **60 passing tests in 4 suites**, including authentication, event management, bookings, cancellation, concurrent requests, rollback and persistence across database reopening. See [TEST_REPORT.md](TEST_REPORT.md), [final coverage output](reports/12-final-coverage.txt) and [browser smoke output](reports/11-browser-smoke.txt). Jest regenerates a detailed HTML report at `server/coverage/index.html`.
+Jest and Supertest exercise the backend APIs using isolated, temporary file-backed SQLite databases. No local demo credentials are required for the test suite.
 
-The Git history contains separate test-first RED commits, implementations (GREEN) and refactors. The reports preserve real test run outputs, including intended historical failures. To inspect:
+### Latest Test Results
 
-```sh
+The following results were obtained from the local `npm run coverage` execution on 12 December 2026, after introducing customer-only authorization.
+
+| Measure | Result |
+| --- | ---: |
+| Test suites passed | 4/4 |
+| Total tests | 62 |
+| Passed tests | 62 |
+| Failed tests | 0 |
+| Statement coverage | 96.78% |
+| Branch coverage | 90.00% |
+| Function coverage | 98.46% |
+| Line coverage | 99.10% |
+| Execution time | 9.116 seconds |
+
+```text
+PASS tests/bookings.test.js
+PASS tests/events.test.js
+PASS tests/auth.test.js
+PASS tests/persistence.test.js
+
+Test Suites: 4 passed, 4 total
+Tests:       62 passed, 62 total
+Snapshots:   0 total
+```
+
+### Test Coverage by Feature
+
+| Suite | Tests | Main scenarios |
+| --- | ---: | --- |
+| Authentication | 11 | Registration, duplicate email, invalid input, login, password hashing, token generation and privilege escalation prevention |
+| Event management | 23 | Admin authorization, CRUD, unique event codes, validation, upcoming events, combined search and filter ranges |
+| Booking and inventory | 27 | Ticket quantity, capacity, sold-out and past events, price snapshots, concurrency, rollback, seat additions and cancellation; customer-only access and admin denial |
+| Persistence | 1 | Accounts, bookings and inventory survive database reopening |
+| **Total** | **62** | **All passing** |
+
+For the detailed report, see [TEST_REPORT.md](TEST_REPORT.md). Jest also generates an HTML coverage dashboard at `server/coverage/index.html` each time coverage runs.
+
+### Red–Green–Refactor Workflow
+
+Development follows TDD:
+
+1. **RED:** Write a test describing the expected behavior and run it before implementation.
+2. **GREEN:** Implement the minimum functionality required for the tests to pass.
+3. **REFACTOR:** Improve structure, readability and maintainability while keeping the tests passing.
+
+The initial development history includes separate test, implementation and refactor commits for authentication, event management and booking logic. Additional authorization tests and subsequent role separation are recorded in later development history.
+
+Original historical outputs are preserved in [reports/](reports/), including:
+
+- [Authentication RED](reports/01-auth-red.txt), [GREEN](reports/02-auth-green.txt) and [refactor](reports/03-auth-refactor.txt)
+- [Event RED](reports/04-events-red.txt), [GREEN](reports/05-events-green.txt) and [refactor](reports/06-events-refactor.txt)
+- [Booking RED](reports/07-bookings-red.txt), [GREEN](reports/08-bookings-green.txt) and [refactor/coverage](reports/09-final-coverage.txt)
+- [Initial browser smoke verification](reports/11-browser-smoke.txt) and [original 60-test coverage](reports/12-final-coverage.txt)
+
+The historical RED outputs intentionally contain failures; the latest backend results are the 62-test results above.
+
+### Browser Verification
+
+The original browser smoke script, `scripts/browser_smoke.py`, exercised registration, event discovery, combined filtering, booking, cancellation, seat restoration, responsive layout, administrator login and event management against the running application. The initial recorded browser output predates the later RBAC and polling updates. The latest role-based behavior should also be checked manually using separate customer and administrator sessions.
+
+## Application Screenshots
+
+The following images are captured from the running application using demo data. Screenshots are stored in the [screenshots/](screenshots/) directory.
+
+### 1. Login
+
+![EventEase login page](screenshots/01-login.png)
+
+### 2. Registration
+
+![Customer registration page](screenshots/02-register.png)
+
+### 3. Customer Dashboard
+
+![Upcoming events dashboard](screenshots/03-event-dashboard.png)
+
+### 4. Search and Filters
+
+![Search and filtering interface](screenshots/04-search-filter.png)
+
+### 5. Ticket Booking
+
+![Ticket quantity and booking confirmation](screenshots/05-book-ticket.png)
+
+### 6. My Bookings
+
+![Customer booking history](screenshots/06-my-bookings.png)
+
+### 7. Booking Cancellation
+
+![Cancelled booking status](screenshots/07-cancelled-booking.png)
+
+### 8. Administrator Dashboard
+
+![Admin event management dashboard](screenshots/09-admin-dashboard.png)
+
+### 9. Create Event
+
+![Administrator create event form](screenshots/10-admin-create-event.png)
+
+### 10. Responsive Mobile Layout
+
+[View mobile dashboard screenshot](screenshots/08-mobile-dashboard.png)
+
+## My AI Usage
+
+### AI Tool Used
+
+**ChatGPT (OpenAI)** was used as an AI development assistant throughout this assessment.
+
+### How I Used AI
+
+I used ChatGPT to help interpret the assessment requirements, choose the technology stack, design the architecture and database schema, and generate substantial portions of the initial implementation. This included backend services, REST APIs, authentication, booking transactions, React components, Tailwind styling, local setup scripts, automated tests and documentation.
+
+I set up and ran the project locally, reviewed the workflows and requested improvements after examining the application. In particular, I identified that the administrator interface included customer booking features and worked through the changes with ChatGPT to separate the roles at both the frontend and backend levels.
+
+Specific uses included:
+
+- Breaking the assessment into manageable development stages.
+- Generating initial positive, negative and business-rule test cases and using test-driven development to guide implementation.
+- Designing SQLite transactions for seat inventory and booking consistency.
+- Implementing JWT authentication, bcrypt password hashing and role checks.
+- Improving customer-only booking authorization and role-specific navigation.
+- Diagnosing a test-scope error in Jest and correcting the test placement.
+- Troubleshooting cross-session event updates and introducing periodic API polling.
+- Preparing setup documentation, reviewing coverage results and improving the README.
+
+### Verification and Learning
+
+I ran the application locally and executed the test suite and coverage commands. Following the authorization changes, the latest local coverage run passed all **62 tests** across four suites.
+
+AI helped accelerate development and offered approaches to solving implementation issues, but I did not treat generated code as automatically correct. Testing and local review were necessary to identify mistakes, improve authorization and verify behavior. I am responsible for understanding the implemented logic, including role checks, database relationships, transactional booking and cancellation, API error handling, and the trade-offs of using polling rather than WebSockets.
+
+### Transparency and Original AI History
+
+AI-assisted commits use the co-author trailer:
+
+```text
+Co-authored-by: ChatGPT <AI@users.noreply.github.com>
+```
+
+The root [prompts/](prompts/) directory is reserved for the complete original AI conversation history required by the assessment. Every assessment-related session must be included exactly as exported or saved by the tool, or through the permitted public share links. Where export is unavailable, the complete conversation must be copied to a file named for the tool.
+
+A prompt summary, reconstructed transcript or edited list of questions is not a substitute. Only credentials, personal information and local file paths may be redacted as allowed by the assessment.
+
+## Git History and Submission
+
+This project was created in a fresh repository specifically for the Event Ticket Booking System kata. Its initial commit is `8643ace` (12 December 2026), and the implementation was generated for this assessment rather than copied or adapted from an earlier Incubyte submission. The Git history preserves the actual development stages, including AI-assisted test, implementation and refactor commits.
+
+Inspect the history:
+
+```bash
 git log --oneline --reverse
 git log --format=full
 ```
 
-The optional browser smoke test uses Python Playwright and an installed Chromium binary; see TEST_REPORT.md. It is not required for launching the app.
+### Submission options
 
-## Screenshots
+**Option 1 — Public GitHub repository**
 
-All screenshots were captured from the actual running application with demo data.
+Submit the public repository URL containing the final source code, screenshots, test report, original AI chat records and Git history. Before submission:
 
-### Login
+```bash
+git status
+git remote -v
+git push
+```
 
-![Login](screenshots/01-login.png)
+If configuring a new repository for the first time, create an empty public GitHub repository and run:
 
-### Registration
+```bash
+git remote add origin <public-repository-url>
+git push -u origin main
+```
 
-![Registration](screenshots/02-register.png)
+Confirm the repository is publicly accessible and that the complete Git history is present.
 
-### Customer dashboard
+**Option 2 — Git bundle**
 
-![Event dashboard](screenshots/03-event-dashboard.png)
+If the repository is to remain private, commit all final changes first, then generate and verify a Git bundle from the project root (replace the filename with the candidate's full name):
 
-### Search and filters
+```bash
+git status
+git bundle create Your-Full-Name.bundle --all
+git bundle verify Your-Full-Name.bundle
+```
 
-![Filter](screenshots/04-search-filter.png)
+Upload the verified bundle through the assessment's submission link. Uncommitted files are not included in a Git bundle.
 
-### Choose ticket quantity
+### Deployment
 
-![Booking](screenshots/05-book-ticket.png)
-
-### My Bookings
-
-![My Bookings](screenshots/06-my-bookings.png)
-
-### Cancellation
-
-![Cancelled booking](screenshots/07-cancelled-booking.png)
-
-### Administrator dashboard
-
-![Manage events](screenshots/09-admin-dashboard.png)
-
-### Create event
-
-![Create event](screenshots/10-admin-create-event.png)
-
-[Mobile dashboard (390px viewport)](screenshots/08-mobile-dashboard.png)
-
-## My AI Usage
-
-**Transparency note:** The supplied code, tests, interface, test execution, screenshots and documentation were developed substantially by **ChatGPT** in response to the candidate's request to build this kata in the same development style as the previous assessment. This fresh repository contains original generated code, not copied or adapted code from earlier submissions. AI assistance is marked in the Git commit trailers.
-
-Specific AI-assisted activities:
-- Interpreting the PDF and mapping requirements to the API and SPA.
-- Selecting a file-backed database and designing a three-table schema, role-based authentication, and the transactional inventory workflow.
-- Generating the initial repository structure, then writing and executing failing tests before implementing authentication, event management and bookings.
-- Implementing and refactoring the Express API, React/Tailwind SPA and local setup scripts.
-- Debugging the browser environment, running customer and administrator workflows, reviewing screenshots and fixing lingering sign-out notification state.
-- Writing the setup documentation, coverage report and submission checklist.
-
-Workflow impact: AI accelerated boilerplate generation, test case design, feature implementation and debugging. Running the tests and browser workflow identified problems rather than assuming generated code was correct. The design uses explicit database transactions and backend validation rather than relying only on UI restrictions.
-
-**Candidate action required:** Review the code, run it locally, make any changes you understand and can explain, and add your own honest first-person reflection about how you actually used and verified the AI output. Do not claim work that you did not perform. Export or copy each complete original AI chat session to `prompts/` exactly as the tool exports/saves it (or use the permitted share links). A summary or manually reconstructed prompt list is not sufficient.
-
-## Submission checklist
-
-1. Run the app, tests and build locally; review the results and understand the design choices.
-2. Add all original, unedited AI chat histories to `prompts/` (only allowed redactions). The included placeholder is not a transcript.
-3. Personalize the My AI Usage reflection honestly. Update screenshots only if you made changes.
-4. Configure your Git author identity before new commits, since the delivered history records AI-assisted development:
-
-   ```sh
-   git config user.name "Your Name"
-   git config user.email "your-email@example.com"
-   git status
-   git add README.md prompts/
-   git commit -m "docs: add original AI history and personal reflection" -m "Co-authored-by: ChatGPT <AI@users.noreply.github.com>"
-   ```
-
-   If a commit has no AI assistance, the co-author trailer is not required. Do not rewrite the actual TDD history or backdate commits.
-
-5. Create a new EMPTY public repository on GitHub (no README or .gitignore added in that remote). From this root:
-
-   ```sh
-   git remote add origin https://github.com/YOUR-USERNAME/YOUR-NEW-REPOSITORY.git
-   git branch -M main
-   git push -u origin main
-   ```
-
-   Submit the resulting public link. Alternatively, create the Git bundle only after all required files and transcripts are committed:
-
-   ```sh
-   git status
-   git bundle create Your-Full-Name.bundle --all
-   git bundle verify Your-Full-Name.bundle
-   ```
-
-   Upload the verified bundle through the assessment's submission link. A ZIP is only a delivery package, not one of the PDF's specified submission formats.
-
-6. Optional: deploy if desired; not required. The package contains no actual deployment or external accounts.
+The project is configured to run locally in development and as a production build. A public deployment is optional; no live deployment URL is claimed here.
