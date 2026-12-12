@@ -1,0 +1,46 @@
+﻿
+> eventease@1.0.0 coverage
+> npm run coverage --workspace server
+
+
+> eventease-server@1.0.0 coverage
+> jest --runInBand --coverage
+
+node.exe : (node:3668) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+At line:1 char:1
++ & "D:\node_js/node.exe" "D:\node_js/node_modules/npm/bin/npm-cli.js"  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:3668) Exp...nge at any time:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/bookings.test.js
+PASS tests/events.test.js
+PASS tests/auth.test.js
+PASS tests/persistence.test.js
+--------------------|---------|----------|---------|---------|-------------------
+File                | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+--------------------|---------|----------|---------|---------|-------------------
+All files           |   96.78 |       90 |   98.46 |    99.1 |                   
+ src                |   95.08 |    90.47 |   91.66 |     100 |                   
+  app.js            |   94.44 |      100 |      50 |     100 |                   
+  database.js       |   94.11 |       75 |     100 |     100 | 6                 
+  errors.js         |     100 |    83.33 |     100 |     100 | 10                
+  validation.js     |   94.11 |    93.54 |     100 |     100 | 10,21             
+ src/middleware     |   95.45 |       90 |     100 |     100 |                   
+  auth.js           |   95.45 |       90 |     100 |     100 | 13                
+ src/routes         |     100 |      100 |     100 |     100 |                   
+  authRoutes.js     |     100 |      100 |     100 |     100 |                   
+  bookingRoutes.js  |     100 |      100 |     100 |     100 |                   
+  eventRoutes.js    |     100 |      100 |     100 |     100 |                   
+ src/services       |   96.59 |    89.79 |     100 |   98.19 |                   
+  authService.js    |   91.66 |    84.37 |     100 |    92.3 | 28-29             
+  bookingService.js |   95.65 |    86.66 |     100 |     100 | 40-52             
+  eventService.js   |     100 |    94.11 |     100 |     100 | 28,43,53          
+--------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 4 passed, 4 total
+Tests:       62 passed, 62 total
+Snapshots:   0 total
+Time:        7.168 s, estimated 8 s
+Ran all test suites.
