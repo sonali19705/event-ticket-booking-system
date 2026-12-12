@@ -22,6 +22,12 @@ function getBooking(db, bookingId) {
   if (!row) fail(404, 'Booking not found.');
   return row;
 }
+function mutationResult(db, bookingId, eventId, includeDeleted = false) {
+  return {
+    booking: bookingDetails(getBooking(db, bookingId)),
+    event: publicEvent(findEvent(db, eventId, includeDeleted))
+  };
+}
 function bookingService(db) {
   return {
     book(eventId, userId, body) {
@@ -36,7 +42,7 @@ function bookingService(db) {
         db.prepare('UPDATE events SET seatsAvailable=seatsAvailable-? WHERE id=?').run(tickets, event.id);
         const result = db.prepare('INSERT INTO bookings (userId,eventId,tickets,totalPrice,bookingDate,status) VALUES (?,?,?,?,?,?)')
           .run(userId, event.id, tickets, totalPrice, new Date().toISOString(), 'confirmed');
-        return { booking: bookingDetails(getBooking(db, Number(result.lastInsertRowid))), event: publicEvent(findEvent(db, event.id)) };
+        return mutationResult(db, Number(result.lastInsertRowid), event.id);
       });
     },
     addSeats(eventId, body) {
@@ -59,7 +65,7 @@ function bookingService(db) {
         ensureUpcoming(booking, 'Bookings cannot be cancelled after the event starts.');
         db.prepare("UPDATE bookings SET status='cancelled' WHERE id=?").run(booking.id);
         db.prepare('UPDATE events SET seatsAvailable=seatsAvailable+? WHERE id=?').run(booking.tickets, booking.eventId);
-        return { booking: bookingDetails(getBooking(db, booking.id)), event: publicEvent(findEvent(db, booking.eventId, true)) };
+        return mutationResult(db, booking.id, booking.eventId, true);
       });
     }
   };
